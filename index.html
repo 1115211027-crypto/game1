@@ -214,4 +214,321 @@
         file: 'snake.html',
         icon: '🐍',
         tag: '經典益智',
-        color: 'from
+       color: 'from-emerald-500 to-cyan-600'
+      },
+      {
+        title: 'COMING SOON',
+        subtitle: '神秘新作開發中',
+        desc: '敬請期待！把新遊戲 HTML 放進根目錄並更新此清單即可上線。',
+        file: null,
+        icon: '🎮',
+        tag: '即將推出',
+        color: 'from-slate-600 to-slate-700'
+      }
+    ];
+
+    function renderGames() {
+      const grid = document.getElementById('gamesGrid');
+      const playableCount = GAMES.filter(g => g.file).length;
+      document.getElementById('gameCount').textContent = playableCount;
+
+      grid.innerHTML = GAMES.map(g => {
+        if (!g.file) {
+          return `
+            <div class="game-card coming-soon rounded-2xl p-6 opacity-60 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-4">
+                  <div class="w-12 h-12 rounded-xl bg-gradient-to-br ${g.color} flex items-center justify-center text-2xl">${g.icon}</div>
+                  <span class="text-xs px-2.5 py-1 rounded-full bg-slate-800 text-slate-400 border border-slate-700">${g.tag}</span>
+                </div>
+                <h3 class="font-orbitron text-lg font-bold text-slate-300">${g.title}</h3>
+                <p class="text-xs text-slate-400 mb-2">${g.subtitle}</p>
+                <p class="text-sm text-slate-500">${g.desc}</p>
+              </div>
+              <div class="mt-5 text-center py-2.5 rounded-xl bg-slate-800/80 text-slate-500 text-sm font-bold">開發中</div>
+            </div>
+          `;
+        }
+        return `
+          <a href="${g.file}" class="game-card rounded-2xl p-6 flex flex-col justify-between group">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <div class="w-12 h-12 rounded-xl bg-gradient-to-br ${g.color} flex items-center justify-center text-2xl shadow-lg">${g.icon}</div>
+                <span class="text-xs px-2.5 py-1 rounded-full bg-cyan-950/80 text-cyan-300 border border-cyan-500/30">${g.tag}</span>
+              </div>
+              <h3 class="font-orbitron text-lg font-bold text-white group-hover:text-cyan-300 transition">${g.title}</h3>
+              <p class="text-xs text-cyan-400/90 mb-2">${g.subtitle}</p>
+              <p class="text-sm text-slate-400">${g.desc}</p>
+            </div>
+            <div class="mt-5 text-center py-2.5 rounded-xl bg-gradient-to-r ${g.color} text-white text-sm font-bold shadow-md group-hover:opacity-95 transition">
+              立即開始 ▶
+            </div>
+          </a>
+        `;
+      }).join('');
+    }
+    renderGames();
+
+    // ==========================================
+    // 2. Gemini API 連線（支援自動容錯避免 404）
+    // ==========================================
+    const GEMINI_MODELS = [
+      'gemini-flash-latest',
+      'gemini-2.5-flash',
+      'gemini-flash-lite-latest'
+    ];
+    let activeModel = '';
+    let ttsEnabled = true;
+
+    function getGeminiApiKey() {
+      return (localStorage.getItem('gemini_api_key') || '').trim();
+    }
+
+    function setConnectionStatus(state, label) {
+      const lights = [
+        document.getElementById('statusLight'),
+        document.getElementById('modalStatusLight'),
+        document.getElementById('coachStatusLight')
+      ];
+      lights.forEach(el => {
+        el.classList.remove('status-red', 'status-yellow', 'status-green');
+        el.classList.add(`status-${state}`);
+      });
+      document.getElementById('statusText').textContent = label;
+      document.getElementById('modalStatusText').textContent = label;
+      document.getElementById('coachModelLabel').textContent = label;
+    }
+
+    async function callGeminiAPI(promptText) {
+      const apiKey = getGeminiApiKey();
+      if (!apiKey) throw new Error('尚未設定 API Key');
+
+      const systemPrompt = '你是「遊戲城 ARCADE CITY」的親切 AI 遊戲教練。請用簡潔、有活力的繁體中文回答玩家的遊戲問題（如 3D跑酷、星際射擊、貪食蛇攻略或鼓勵），適合語音朗讀，不要使用過多 Markdown 符號。';
+      let lastError = null;
+
+      for (const model of GEMINI_MODELS) {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        try {
+          const response = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: systemPrompt }] },
+              contents: [{ parts: [{ text: promptText }] }]
+            })
+          });
+
+          const data = await response.json();
+          if (!response.ok) {
+            const msg = data?.error?.message || `HTTP ${response.status}`;
+            lastError = new Error(`[${model}] ${msg}`);
+            if (response.status === 404) continue;
+            throw lastError;
+          }
+
+          const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (reply) {
+            activeModel = model;
+            return { text: reply, model };
+          }
+          throw new Error('未收到模型回覆內容');
+        } catch (err) {
+          lastError = err;
+        }
+      }
+      throw lastError || new Error('所有備援模型皆連線失敗');
+    }
+
+    async function testGeminiConnection(keyInput) {
+      const key = (keyInput || getGeminiApiKey()).trim();
+      if (!key) {
+        setConnectionStatus('red', '未設定 Key');
+        return { ok: false, message: '請先輸入 API Key' };
+      }
+      localStorage.setItem('gemini_api_key', key);
+      setConnectionStatus('yellow', '連線中...');
+      try {
+        const res = await callGeminiAPI('請用一句話簡短打招呼：連線成功');
+        setConnectionStatus('green', `已連線 (${res.model})`);
+        return { ok: true, model: res.model, message: `連線成功！目前使用模型：${res.model}` };
+      } catch (err) {
+        setConnectionStatus('red', '連線失敗');
+        return { ok: false, message: err.message || '連線失敗，請檢查 API Key' };
+      }
+    }
+
+    // 頁面載入時若有存過 Key，自動測試連線
+    window.addEventListener('DOMContentLoaded', () => {
+      const savedKey = getGeminiApiKey();
+      if (savedKey) {
+        document.getElementById('apiKeyInput').value = savedKey;
+        testGeminiConnection(savedKey);
+      }
+    });
+
+    // ==========================================
+    // 3. 右上角齒輪設定 Modal 操作
+    // ==========================================
+    const settingsModal = document.getElementById('settingsModal');
+    const settingsFeedback = document.getElementById('settingsFeedback');
+
+    document.getElementById('openSettingsBtn').addEventListener('click', () => {
+      document.getElementById('apiKeyInput').value = getGeminiApiKey();
+      settingsFeedback.classList.add('hidden');
+      settingsModal.classList.remove('hidden');
+      settingsModal.classList.add('flex');
+    });
+
+    document.getElementById('closeSettingsBtn').addEventListener('click', () => {
+      settingsModal.classList.add('hidden');
+      settingsModal.classList.remove('flex');
+    });
+
+    document.getElementById('clearKeyBtn').addEventListener('click', () => {
+      localStorage.removeItem('gemini_api_key');
+      document.getElementById('apiKeyInput').value = '';
+      setConnectionStatus('red', '未連線');
+      settingsFeedback.textContent = '已清除 API Key。';
+      settingsFeedback.className = 'text-xs mb-4 rounded-lg p-2.5 bg-slate-800 text-slate-300';
+      settingsFeedback.classList.remove('hidden');
+    });
+
+    document.getElementById('testSaveKeyBtn').addEventListener('click', async () => {
+      const key = document.getElementById('apiKeyInput').value.trim();
+      settingsFeedback.textContent = '正在測試連線，請稍候...';
+      settingsFeedback.className = 'text-xs mb-4 rounded-lg p-2.5 bg-amber-950/60 text-amber-300 border border-amber-500/30';
+      settingsFeedback.classList.remove('hidden');
+
+      const result = await testGeminiConnection(key);
+      if (result.ok) {
+        settingsFeedback.textContent = '✅ ' + result.message;
+        settingsFeedback.className = 'text-xs mb-4 rounded-lg p-2.5 bg-emerald-950/60 text-emerald-300 border border-emerald-500/30';
+      } else {
+        settingsFeedback.textContent = '❌ ' + result.message;
+        settingsFeedback.className = 'text-xs mb-4 rounded-lg p-2.5 bg-red-950/60 text-red-300 border border-red-500/30';
+      }
+    });
+
+    // ==========================================
+    // 4. AI 教練面板、文字與語音對話 (zh-TW)
+    // ==========================================
+    const coachPanel = document.getElementById('coachPanel');
+    const chatMessages = document.getElementById('chatMessages');
+    const chatInput = document.getElementById('chatInput');
+    const ttsToggleBtn = document.getElementById('ttsToggleBtn');
+
+    document.getElementById('toggleCoachBtn').addEventListener('click', () => {
+      coachPanel.classList.toggle('hidden');
+      coachPanel.classList.toggle('flex');
+    });
+
+    document.getElementById('closeCoachBtn').addEventListener('click', () => {
+      coachPanel.classList.add('hidden');
+      coachPanel.classList.remove('flex');
+    });
+
+    ttsToggleBtn.addEventListener('click', () => {
+      ttsEnabled = !ttsEnabled;
+      ttsToggleBtn.textContent = ttsEnabled ? '🔊 語音開' : '🔇 語音關';
+      if (!ttsEnabled && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+    });
+
+    function appendMessage(role, text) {
+      const div = document.createElement('div');
+      if (role === 'user') {
+        div.className = 'ml-auto max-w-[85%] bg-cyan-600/30 border border-cyan-500/40 rounded-xl px-3 py-2 text-cyan-100';
+      } else {
+        div.className = 'mr-auto max-w-[88%] bg-slate-800/90 border border-slate-700 rounded-xl px-3 py-2 text-slate-200 whitespace-pre-wrap';
+      }
+      div.textContent = text;
+      chatMessages.appendChild(div);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+      return div;
+    }
+
+    function speakText(text) {
+      if (!ttsEnabled || !('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'zh-TW';
+      utter.rate = 1.05;
+      window.speechSynthesis.speak(utter);
+    }
+
+    async function sendChatMessage(text) {
+      const msg = text.trim();
+      if (!msg) return;
+      appendMessage('user', msg);
+      chatInput.value = '';
+
+      if (!getGeminiApiKey()) {
+        const warn = '請先點擊右上角的 ⚙️ 齒輪設定 Gemini API Key 才能跟我對話喔！';
+        appendMessage('ai', warn);
+        speakText(warn);
+        return;
+      }
+
+      const loadingEl = appendMessage('ai', '思考中...');
+      try {
+        const res = await callGeminiAPI(msg);
+        loadingEl.textContent = res.text;
+        setConnectionStatus('green', `已連線 (${res.model})`);
+        speakText(res.text);
+      } catch (err) {
+        loadingEl.textContent = '連線發生錯誤：' + err.message;
+        setConnectionStatus('red', '連線失敗');
+      }
+    }
+
+    document.getElementById('chatForm').addEventListener('submit', e => {
+      e.preventDefault();
+      sendChatMessage(chatInput.value);
+    });
+
+    // 語音輸入 (Web Speech API)
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const voiceInputBtn = document.getElementById('voiceInputBtn');
+    if (SpeechRecognition) {
+      const recognition = new SpeechRecognition();
+      recognition.lang = 'zh-TW';
+      recognition.interimResults = false;
+
+      let listening = false;
+      voiceInputBtn.addEventListener('click', () => {
+        if (listening) {
+          recognition.stop();
+          return;
+        }
+        try {
+          recognition.start();
+          listening = true;
+          voiceInputBtn.classList.add('bg-red-600', 'border-red-400');
+          voiceInputBtn.textContent = '⏹️';
+        } catch (err) {
+          console.error(err);
+        }
+      });
+
+      recognition.onresult = e => {
+        const transcript = e.results[0][0].transcript;
+        chatInput.value = transcript;
+        sendChatMessage(transcript);
+      };
+      recognition.onend = () => {
+        listening = false;
+        voiceInputBtn.classList.remove('bg-red-600', 'border-red-400');
+        voiceInputBtn.textContent = '🎤';
+      };
+      recognition.onerror = () => {
+        listening = false;
+        voiceInputBtn.classList.remove('bg-red-600', 'border-red-400');
+        voiceInputBtn.textContent = '🎤';
+      };
+    } else {
+      voiceInputBtn.disabled = true;
+      voiceInputBtn.title = '此瀏覽器不支援語音輸入';
+      voiceInputBtn.classList.add('opacity-40');
+    }
+  </script>
+</body>
+</html>
