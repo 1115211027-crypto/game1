@@ -1,686 +1,217 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>遊戲城 | ARCADE CITY</title>
-    <!-- 引入 Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- 引入科技感字體 -->
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
-    <style>
-        body {
-            background-color: #070913;
-            font-family: 'Noto Sans TC', sans-serif;
-            background-image: 
-                radial-gradient(circle at 15% 50%, rgba(0, 243, 255, 0.08), transparent 28%),
-                radial-gradient(circle at 85% 30%, rgba(255, 0, 234, 0.08), transparent 28%);
-            min-height: 100vh;
-        }
-        .font-tech {
-            font-family: 'Orbitron', 'Noto Sans TC', sans-serif;
-        }
-        .neon-text {
-            text-shadow: 0 0 12px rgba(0, 243, 255, 0.8), 0 0 24px rgba(0, 243, 255, 0.4);
-        }
-        .glass-card {
-            background: rgba(12, 18, 38, 0.72);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(0, 243, 255, 0.25);
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-        .glass-card:hover {
-            transform: translateY(-6px);
-            border-color: rgba(0, 243, 255, 0.8);
-            box-shadow: 0 12px 30px -5px rgba(0, 243, 255, 0.25);
-        }
-        .glass-modal {
-            background: rgba(10, 14, 30, 0.92);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(0, 243, 255, 0.35);
-            box-shadow: 0 0 40px rgba(0, 243, 255, 0.18);
-        }
-        .bg-grid {
-            background-size: 40px 40px;
-            background-image: linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-                              linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-        }
-        /* 狀態燈號樣式 */
-        .status-dot {
-            width: 10px;
-            height: 10px;
-            border-radius: 9999px;
-            display: inline-block;
-            transition: all 0.3s ease;
-        }
-        .status-offline {
-            background-color: #ef4444;
-            box-shadow: 0 0 8px rgba(239, 68, 68, 0.8);
-        }
-        .status-testing {
-            background-color: #facc15;
-            box-shadow: 0 0 10px rgba(250, 204, 21, 0.9);
-            animation: pulse-dot 1s infinite;
-        }
-        .status-online {
-            background-color: #00ff88;
-            box-shadow: 0 0 12px rgba(0, 255, 136, 0.95);
-        }
-        @keyframes pulse-dot {
-            0%, 100% { opacity: 1; transform: scale(1); }
-            50% { opacity: 0.4; transform: scale(1.25); }
-        }
-        .recording-pulse {
-            animation: rec-pulse 1.2s infinite;
-            background-color: #ff0055 !important;
-            border-color: #ff0055 !important;
-            box-shadow: 0 0 16px rgba(255, 0, 85, 0.8);
-        }
-        @keyframes rec-pulse {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.1); }
-        }
-        /* 自訂捲軸 */
-        .custom-scroll::-webkit-scrollbar {
-            width: 5px;
-        }
-        .custom-scroll::-webkit-scrollbar-track {
-            background: rgba(255, 255, 255, 0.03);
-        }
-        .custom-scroll::-webkit-scrollbar-thumb {
-            background: rgba(0, 243, 255, 0.35);
-            border-radius: 9999px;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>遊戲城 ARCADE CITY</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&family=Orbitron:wght@600;800&display=swap');
+
+    :root {
+      --neon-cyan: #00f3ff;
+      --neon-pink: #ff007f;
+      --neon-purple: #9d00ff;
+      --bg-dark: #070913;
+    }
+
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+      background-color: var(--bg-dark);
+      background-image:
+        radial-gradient(circle at 20% 10%, rgba(157, 0, 255, 0.16), transparent 40%),
+        radial-gradient(circle at 80% 80%, rgba(0, 243, 255, 0.14), transparent 45%),
+        linear-gradient(rgba(0, 243, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 243, 255, 0.04) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+      color: #e2e8f0;
+      min-height: 100vh;
+    }
+
+    .font-orbitron {
+      font-family: 'Orbitron', sans-serif;
+    }
+
+    .neon-text {
+      text-shadow: 0 0 10px rgba(0, 243, 255, 0.7), 0 0 24px rgba(157, 0, 255, 0.5);
+    }
+
+    .game-card {
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(0, 243, 255, 0.25);
+      backdrop-filter: blur(10px);
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .game-card:hover:not(.coming-soon) {
+      transform: translateY(-6px);
+      border-color: var(--neon-cyan);
+      box-shadow: 0 0 25px rgba(0, 243, 255, 0.28);
+    }
+
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 9999px;
+      display: inline-block;
+    }
+    .status-red { background: #ef4444; box-shadow: 0 0 8px #ef4444; }
+    .status-yellow { background: #f59e0b; box-shadow: 0 0 8px #f59e0b; }
+    .status-green { background: #22c55e; box-shadow: 0 0 8px #22c55e; }
+
+    /* 自訂捲軸 */
+    #chatMessages::-webkit-scrollbar { width: 6px; }
+    #chatMessages::-webkit-scrollbar-thumb {
+      background: rgba(0, 243, 255, 0.35);
+      border-radius: 9999px;
+    }
+  </style>
 </head>
-<body class="text-white bg-grid flex flex-col justify-between">
+<body class="flex flex-col">
 
-    <!-- 頂部導覽列 -->
-    <header class="w-full border-b border-cyan-500/20 bg-[#070913]/85 backdrop-blur-md sticky top-0 z-40">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-            <!-- 左側 LOGO -->
-            <div class="flex items-center gap-3">
-                <div class="w-3 h-3 rounded-full bg-[#00f3ff] shadow-[0_0_10px_#00f3ff]"></div>
-                <span class="font-tech text-xl font-black tracking-wider neon-text">遊戲城</span>
-                <span class="hidden sm:inline-block text-xs text-cyan-300/70 font-tech tracking-widest border border-cyan-500/30 px-2 py-0.5 rounded-full">ARCADE CITY</span>
-            </div>
-
-            <!-- 右側狀態燈號與設定齒輪 -->
-            <div class="flex items-center gap-3 sm:gap-4">
-                <div class="hidden md:block text-xs text-gray-400">
-                    收錄：<span id="game-count" class="text-[#00f3ff] font-bold font-tech">0</span> 款
-                </div>
-
-                <!-- 連線狀態徽章 -->
-                <button id="header-status-btn" title="AI 教練連線狀態" class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 border border-white/10 hover:border-cyan-400/50 transition text-xs">
-                    <span id="header-status-dot" class="status-dot status-offline"></span>
-                    <span id="header-status-text" class="hidden sm:inline text-gray-300">未設定 API Key</span>
-                </button>
-
-                <!-- 齒輪設定按鈕 -->
-                <button id="open-settings-btn" title="設定 Gemini API Key" class="p-2 rounded-xl bg-white/5 border border-cyan-500/30 text-cyan-300 hover:bg-cyan-500/20 hover:border-cyan-400 hover:shadow-[0_0_14px_rgba(0,243,255,0.4)] transition cursor-pointer">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                    </svg>
-                </button>
-            </div>
-        </div>
-    </header>
-
-    <!-- 主內容區 -->
-    <main class="max-w-6xl mx-auto w-full px-4 sm:px-6 py-10 sm:py-12 flex-1">
-        <!-- 歡迎橫幅 -->
-        <div class="text-center mb-10 sm:mb-14">
-            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-xs text-cyan-300 mb-4">
-                <span class="w-2 h-2 rounded-full bg-[#00ff88] animate-pulse"></span>
-                已內建 Gemini AI 語音 / 文字遊戲教練
-            </div>
-            <h1 class="text-4xl sm:text-6xl font-black mb-4 tracking-tight">
-                歡迎來到 <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#00f3ff] to-[#ff00ea]">遊戲城</span>
-            </h1>
-            <p class="text-gray-400 max-w-xl mx-auto text-sm sm:text-base leading-relaxed">
-                這裡收錄了所有原創霓虹街機遊戲。點擊右上角齒輪設定 Gemini API Key，即可喚醒右下角的 AI 教練陪你語音對談、傳授高分秘技！
-            </p>
-        </div>
-
-        <!-- 遊戲卡片網格容器 -->
-        <div id="games-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8"></div>
-    </main>
-
-    <!-- 頁尾 -->
-    <footer class="border-t border-white/10 py-6 text-center text-xs text-gray-500 px-4">
-        <p>© 2026 遊戲城 ARCADE CITY • Powered by GitHub Pages & Gemini AI</p>
-        <p class="mt-1 text-[11px] text-gray-600">API Key 僅儲存於您的瀏覽器本機 (localStorage: <code class="text-cyan-500/80">gemini_api_key</code>)，並可與同網域遊戲頁面共享。</p>
-    </footer>
-
-    <!-- ==================== 設定 Modal (齒輪點擊開啟) ==================== -->
-    <div id="settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
-        <div class="glass-modal rounded-3xl p-6 sm:p-8 max-w-md w-full relative">
-            <button id="close-settings-btn" class="absolute top-4 right-4 p-2 rounded-lg text-gray-400 hover:text-white hover:bg-white/10 transition">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-            </button>
-
-            <div class="flex items-center gap-3 mb-2">
-                <span class="p-2 rounded-xl bg-cyan-500/15 border border-cyan-500/30 text-cyan-300">⚙️</span>
-                <h2 class="text-xl font-black tracking-wide">AI 教練設定</h2>
-            </div>
-            <p class="text-xs text-gray-400 mb-6">輸入您的 Gemini API Key 以啟用遊戲城智慧教練與語音對談功能。</p>
-
-            <!-- 連線狀態條 -->
-            <div class="flex items-center justify-between px-4 py-3 rounded-xl bg-black/40 border border-white/10 mb-5">
-                <div class="flex items-center gap-2.5">
-                    <span id="modal-status-dot" class="status-dot status-offline"></span>
-                    <span id="modal-status-text" class="text-xs font-bold text-gray-300">未連線 / 未設定 API Key</span>
-                </div>
-                <span class="text-[10px] font-tech text-gray-500">gemini-2.5-flash</span>
-            </div>
-
-            <!-- API Key 輸入欄 -->
-            <div class="mb-4">
-                <label class="block text-xs text-cyan-300 font-bold mb-2">Gemini API Key</label>
-                <div class="relative">
-                    <input id="api-key-input" type="password" placeholder="貼上 AIzaSy 開頭的金鑰..." class="w-full bg-black/50 border border-cyan-500/30 rounded-xl px-4 py-3 pr-12 text-sm text-white focus:outline-none focus:border-[#00f3ff] transition font-mono">
-                    <button id="toggle-key-visibility" type="button" title="顯示/隱藏" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-cyan-300 text-xs px-1">
-                        顯示
-                    </button>
-                </div>
-            </div>
-
-            <!-- 語音回覆開關 -->
-            <label class="flex items-center justify-between px-4 py-3 rounded-xl bg-white/5 border border-white/10 mb-5 cursor-pointer hover:border-cyan-500/30 transition">
-                <div>
-                    <div class="text-xs font-bold text-white">啟用 AI 語音回覆 (TTS)</div>
-                    <div class="text-[11px] text-gray-400">教練回覆時自動以繁體中文朗讀</div>
-                </div>
-                <input id="voice-output-toggle" type="checkbox" checked class="w-4 h-4 accent-[#00f3ff] cursor-pointer">
-            </label>
-
-            <!-- 訊息回饋區 -->
-            <div id="settings-feedback" class="hidden text-xs rounded-xl px-3.5 py-2.5 mb-5 border"></div>
-
-            <!-- 按鈕群 -->
-            <div class="flex flex-col sm:flex-row gap-2.5">
-                <button id="test-key-btn" class="flex-1 py-2.5 rounded-xl bg-white/10 border border-cyan-500/40 text-cyan-300 font-bold text-sm hover:bg-cyan-500/20 transition cursor-pointer">
-                    測試連線
-                </button>
-                <button id="save-key-btn" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-[#00f3ff] to-blue-500 text-black font-black text-sm hover:shadow-[0_0_20px_rgba(0,243,255,0.5)] transition cursor-pointer">
-                    儲存設定
-                </button>
-            </div>
-            <button id="clear-key-btn" class="w-full mt-3 py-2 rounded-xl text-xs text-red-400 hover:bg-red-500/10 transition cursor-pointer">
-                清除已儲存的 API Key
-            </button>
-        </div>
+  <!-- 頂部導覽列 -->
+  <header class="w-full max-w-6xl mx-auto px-5 py-5 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 to-purple-600 flex items-center justify-center shadow-lg shadow-cyan-500/30">
+        <span class="text-xl">🕹️</span>
+      </div>
+      <div>
+        <h1 class="text-xl sm:text-2xl font-black tracking-wider neon-text">遊戲城 <span class="font-orbitron text-cyan-300 text-base sm:text-lg">ARCADE CITY</span></h1>
+        <p class="text-xs text-slate-400">已收錄 <span id="gameCount" class="text-cyan-300 font-bold">0</span> 款遊戲</p>
+      </div>
     </div>
 
-    <!-- ==================== 浮動 AI 教練按鈕 (不擋畫面) ==================== -->
-    <button id="coach-fab" class="fixed bottom-5 right-5 z-40 flex items-center gap-2.5 px-4 py-3 rounded-full glass-modal border border-cyan-400/50 hover:border-[#00f3ff] hover:scale-105 transition shadow-[0_0_24px_rgba(0,243,255,0.3)] cursor-pointer">
-        <span id="fab-status-dot" class="status-dot status-offline"></span>
-        <span class="text-sm font-black tracking-wide text-white">AI 教練</span>
-        <svg class="w-4 h-4 text-[#00f3ff]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path></svg>
+    <!-- 右上角 API 連線燈號與齒輪設定 -->
+    <div class="flex items-center gap-3">
+      <button id="openSettingsBtn" class="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-900/80 border border-cyan-500/30 hover:border-cyan-400 transition text-sm" title="AI 教練 API 設定">
+        <span id="statusLight" class="status-dot status-red"></span>
+        <span id="statusText" class="hidden sm:inline text-xs text-slate-300">未連線</span>
+        <svg class="w-5 h-5 text-cyan-300 hover:rotate-90 transition-transform duration-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- 主要內容區 -->
+  <main class="flex-1 w-full max-w-6xl mx-auto px-5 py-6">
+    <div class="mb-8 text-center sm:text-left">
+      <h2 class="text-2xl sm:text-3xl font-bold mb-2">選擇你的挑戰</h2>
+      <p class="text-slate-400 text-sm">點擊任一遊戲立即開玩，右下角隨時可呼叫 AI 教練提供攻略與語音對談。</p>
+    </div>
+
+    <!-- 遊戲卡片網格 -->
+    <div id="gamesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+  </main>
+
+  <footer class="w-full max-w-6xl mx-auto px-5 py-6 text-center text-xs text-slate-500">
+    ARCADE CITY © 2026 · 未來新增遊戲只要編輯 <code class="text-cyan-400">GAMES</code> 清單即可
+  </footer>
+
+  <!-- API Key 設定視窗 (Modal) -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md rounded-2xl bg-slate-900 border border-cyan-500/40 shadow-2xl p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold text-cyan-300 flex items-center gap-2">⚙️ Gemini API 設定</h3>
+        <button id="closeSettingsBtn" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+
+      <label class="block text-sm text-slate-300 mb-2">Gemini API Key</label>
+      <input id="apiKeyInput" type="password" placeholder="貼上你的 AIza... 金鑰"
+        class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-cyan-400 focus:outline-none text-sm text-white mb-3" />
+
+      <div class="flex items-center justify-between text-xs mb-4">
+        <div class="flex items-center gap-2">
+          <span id="modalStatusLight" class="status-dot status-red"></span>
+          <span id="modalStatusText" class="text-slate-400">尚未連線</span>
+        </div>
+        <a href="https://aistudio.google.com/" target="_blank" rel="noopener" class="text-cyan-400 hover:underline">前往 Google AI Studio 取得</a>
+      </div>
+
+      <p id="settingsFeedback" class="text-xs mb-4 hidden rounded-lg p-2.5"></p>
+
+      <div class="flex gap-2 justify-end">
+        <button id="clearKeyBtn" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 transition">清除</button>
+        <button id="testSaveKeyBtn" class="px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-purple-600 hover:opacity-90 text-xs font-bold text-white transition">儲存並測試連線</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 右下角浮動 AI 教練 -->
+  <div class="fixed bottom-5 right-5 z-40 flex flex-col items-end">
+    <!-- 對話面板 -->
+    <div id="coachPanel" class="hidden w-[92vw] sm:w-96 max-h-[70vh] flex-col rounded-2xl bg-slate-900/95 border border-cyan-500/40 shadow-2xl shadow-cyan-500/20 backdrop-blur-md mb-3 overflow-hidden">
+      <div class="px-4 py-3 bg-gradient-to-r from-cyan-900/60 to-purple-900/60 border-b border-cyan-500/20 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">🤖</span>
+          <div>
+            <div class="text-sm font-bold text-cyan-200">AI 遊戲教練</div>
+            <div class="text-[11px] text-slate-300 flex items-center gap-1.5">
+              <span id="coachStatusLight" class="status-dot status-red" style="width:7px;height:7px;"></span>
+              <span id="coachModelLabel">尚未連線</span>
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="ttsToggleBtn" class="text-xs px-2 py-1 rounded-lg bg-slate-800/80 border border-slate-600 text-cyan-300" title="切換語音回覆">🔊 語音開</button>
+          <button id="closeCoachBtn" class="text-slate-300 hover:text-white text-xl leading-none px-1">&times;</button>
+        </div>
+      </div>
+
+      <div id="chatMessages" class="flex-1 overflow-y-auto p-3 space-y-2.5 text-sm min-h-[220px] max-h-[340px]">
+        <div class="bg-slate-800/80 border border-slate-700 rounded-xl p-3 text-slate-200">
+          嗨！我是你的 AI 遊戲教練。不管想問跑酷技巧、射擊走位、還是貪食蛇攻略，都可以打字或按麥克風直接跟我說！
+        </div>
+      </div>
+
+      <form id="chatForm" class="p-2.5 border-t border-slate-800 flex items-center gap-2 bg-slate-950/70">
+        <button type="button" id="voiceInputBtn" class="w-9 h-9 shrink-0 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 flex items-center justify-center transition" title="語音輸入 (繁體中文)">
+          🎤
+        </button>
+        <input id="chatInput" type="text" placeholder="輸入問題..."
+          class="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 focus:border-cyan-400 focus:outline-none text-sm text-white" />
+        <button type="submit" class="px-3.5 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm transition">
+          送出
+        </button>
+      </form>
+    </div>
+
+    <!-- 浮動開啟按鈕 -->
+    <button id="toggleCoachBtn" class="flex items-center gap-2 px-4 py-3 rounded-full bg-gradient-to-r from-cyan-500 to-purple-600 hover:scale-105 transition shadow-lg shadow-cyan-500/30 text-white font-bold text-sm">
+      <span class="text-lg">🤖</span>
+      <span>AI 教練</span>
     </button>
+  </div>
 
-    <!-- ==================== 浮動 AI 教練對話視窗 ==================== -->
-    <aside id="coach-panel" class="fixed bottom-20 right-4 sm:right-5 z-40 hidden flex-col w-[calc(100vw-2rem)] sm:w-[360px] h-[500px] max-h-[72vh] glass-modal rounded-2xl overflow-hidden border border-cyan-400/40 shadow-[0_0_40px_rgba(0,243,255,0.2)]">
-        <!-- 面板頂部 -->
-        <div class="px-4 py-3 border-b border-white/10 bg-black/40 flex items-center justify-between">
-            <div class="flex items-center gap-2">
-                <span id="panel-status-dot" class="status-dot status-offline"></span>
-                <div>
-                    <div class="text-sm font-black text-white leading-tight">AI 遊戲教練</div>
-                    <div id="panel-status-text" class="text-[10px] text-gray-400">尚未連線</div>
-                </div>
-            </div>
-            <div class="flex items-center gap-1.5">
-                <button id="panel-voice-toggle" title="開關語音朗讀" class="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-cyan-300 text-xs transition cursor-pointer">
-                    🔊
-                </button>
-                <button id="clear-chat-btn" title="清除對話" class="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-gray-300 text-xs transition cursor-pointer">
-                    🗑️
-                </button>
-                <button id="close-coach-btn" title="收起視窗" class="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-gray-300 transition cursor-pointer">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-                </button>
-            </div>
-        </div>
-
-        <!-- 對話訊息區 -->
-        <div id="chat-messages" class="flex-1 overflow-y-auto custom-scroll p-4 space-y-3 text-xs sm:text-sm">
-            <div class="flex items-start gap-2">
-                <div class="w-7 h-7 rounded-full bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center shrink-0 text-xs">🤖</div>
-                <div class="bg-white/10 border border-white/10 rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-gray-200 leading-relaxed">
-                    嗨！我是你的賽博龐克 AI 遊戲教練。不論是 <strong>3D 跑酷</strong>、<strong>星際射擊</strong> 還是 <strong>貪食蛇</strong>，有什麼破關問題都可以用打字或按麥克風問我喔！
-                </div>
-            </div>
-        </div>
-
-        <!-- 快速提問標籤 -->
-        <div class="px-3 py-2 border-t border-white/5 bg-black/25 flex gap-1.5 overflow-x-auto custom-scroll whitespace-nowrap">
-            <button class="quick-ask-chip text-[11px] px-2.5 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 hover:bg-cyan-500/25 transition cursor-pointer">3D 跑酷有什麼技巧？</button>
-            <button class="quick-ask-chip text-[11px] px-2.5 py-1 rounded-full bg-pink-500/10 border border-pink-500/30 text-pink-300 hover:bg-pink-500/25 transition cursor-pointer">射擊遊戲怎麼拿高分？</button>
-            <button class="quick-ask-chip text-[11px] px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 hover:bg-emerald-500/25 transition cursor-pointer">貪食蛇後期怎麼避免撞牆？</button>
-        </div>
-
-        <!-- 輸入列 (支援語音麥克風) -->
-        <form id="chat-form" class="p-3 border-t border-white/10 bg-black/40 flex items-center gap-2">
-            <button id="mic-btn" type="button" title="語音提問 (繁體中文)" class="p-2.5 rounded-xl bg-white/10 border border-cyan-500/30 text-cyan-300 hover:bg-cyan-500/20 transition shrink-0 cursor-pointer">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"></path></svg>
-            </button>
-            <input id="chat-input" type="text" placeholder="輸入問題或按麥克風說話..." class="flex-1 bg-black/50 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-white focus:outline-none focus:border-[#00f3ff] transition">
-            <button type="submit" class="px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-[#00f3ff] to-blue-500 text-black font-black text-xs hover:shadow-[0_0_12px_rgba(0,243,255,0.6)] transition shrink-0 cursor-pointer">
-                送出
-            </button>
-        </form>
-    </aside>
-
-    <script>
-        /**
-         * 遊戲清單設定區
-         * 未來在 GitHub 根目錄新增遊戲 HTML 檔，只要在此陣列增加一筆資料即可！
-         */
-        const GAMES = [
-            {
-                title: "NEON RUNNER 3D",
-                subtitle: "第一人稱 3D 霓虹跑酷",
-                description: "在無盡的霓虹都市屋頂上極速狂飆！閃避雷射障礙、二段跳與極速滑行，挑戰你的反應極限。",
-                file: "3d.html",
-                tag: "3D / 跑酷",
-                status: "ready",
-                gradient: "from-cyan-500 to-blue-600",
-                icon: `<svg class="w-10 h-10 text-cyan-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>`
-            },
-            {
-                title: "NEON STRIKE",
-                subtitle: "霓虹星際射擊",
-                description: "駕駛霓虹戰機穿梭星海！自動連發雷射擊毀敵機與重裝艦，拾取能量核心升級三向散射火力。",
-                file: "shooter.html",
-                tag: "射擊 / 街機",
-                status: "ready",
-                gradient: "from-pink-500 to-purple-600",
-                icon: `<svg class="w-10 h-10 text-pink-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>`
-            },
-            {
-                title: "NEON SNAKE",
-                subtitle: "霓虹貪食蛇",
-                description: "經典街機霓虹回歸！操控發光巨蛇吞噬能量果實，挑戰反應速度與蛇身極限長度。",
-                file: "snake.html",
-                tag: "經典 / 益智",
-                status: "ready",
-                gradient: "from-emerald-500 to-teal-600",
-                icon: `<svg class="w-10 h-10 text-emerald-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`
-            },
-            {
-                title: "COMING SOON",
-                subtitle: "新遊戲開發中",
-                description: "下一款原創霓虹街機遊戲正在籌備中，敬請期待！",
-                file: "#",
-                tag: "敬請期待",
-                status: "coming",
-                gradient: "from-gray-600 to-slate-800",
-                icon: `<svg class="w-10 h-10 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>`
-            }
-        ];
-
-        const grid = document.getElementById('games-grid');
-        document.getElementById('game-count').textContent = GAMES.filter(g => g.status === 'ready').length;
-
-        GAMES.forEach(game => {
-            const isReady = game.status === 'ready';
-            const card = document.createElement('div');
-            card.className = `glass-card rounded-2xl overflow-hidden flex flex-col justify-between ${isReady ? 'opacity-100' : 'opacity-60'}`;
-            card.innerHTML = `
-                <div>
-                    <div class="h-36 bg-gradient-to-br ${game.gradient} bg-opacity-20 relative flex items-center justify-center overflow-hidden">
-                        <div class="absolute inset-0 bg-black/40"></div>
-                        <div class="relative z-10 p-4 rounded-2xl bg-black/30 border border-white/20 backdrop-blur-sm">
-                            ${game.icon}
-                        </div>
-                        <span class="absolute top-3 right-3 text-xs font-bold px-2.5 py-1 rounded-full bg-black/60 border border-white/20 text-white">
-                            ${game.tag}
-                        </span>
-                    </div>
-                    <div class="p-6">
-                        <div class="font-tech text-xs text-cyan-400 tracking-widest mb-1">${game.title}</div>
-                        <h2 class="text-xl font-bold text-white mb-2">${game.subtitle}</h2>
-                        <p class="text-gray-400 text-sm leading-relaxed">${game.description}</p>
-                        ${isReady ? `<div class="mt-3 inline-flex items-center gap-1.5 text-[11px] text-emerald-300/90"><span class="w-1.5 h-1.5 rounded-full bg-[#00ff88]"></span>支援 AI 教練攻略指導</div>` : ''}
-                    </div>
-                </div>
-                <div class="px-6 pb-6">
-                    ${isReady 
-                        ? `<a href="${game.file}" class="block w-full text-center py-3 rounded-xl font-bold text-sm tracking-wider bg-gradient-to-r from-[#00f3ff] to-blue-500 text-black hover:shadow-[0_0_20px_rgba(0,243,255,0.6)] transition-all">開始遊玩 →</a>`
-                        : `<div class="block w-full text-center py-3 rounded-xl font-bold text-sm tracking-wider bg-white/5 text-gray-400 border border-white/10 cursor-not-allowed">開發中</div>`
-                    }
-                </div>
-            `;
-            grid.appendChild(card);
-        });
-
-        /* =========================================================
-         * Gemini AI 教練與 API Key 管理系統
-         * localStorage Key: 'gemini_api_key' (可供 3d.html / shooter.html / snake.html 共用)
-         * ========================================================= */
-        const API_KEY_STORAGE = 'gemini_api_key';
-        const VOICE_PREF_STORAGE = 'ai_coach_voice_enabled';
-        const GEMINI_MODEL = 'gemini-2.5-flash';
-
-        let apiKey = localStorage.getItem(API_KEY_STORAGE) || '';
-        let voiceEnabled = localStorage.getItem(VOICE_PREF_STORAGE) !== 'false';
-        let connectionState = 'offline'; // 'offline' | 'testing' | 'online'
-        let chatHistory = [];
-
-        // DOM 參照
-        const statusDots = [
-            document.getElementById('header-status-dot'),
-            document.getElementById('modal-status-dot'),
-            document.getElementById('fab-status-dot'),
-            document.getElementById('panel-status-dot')
-        ];
-        const headerStatusText = document.getElementById('header-status-text');
-        const modalStatusText = document.getElementById('modal-status-text');
-        const panelStatusText = document.getElementById('panel-status-text');
-
-        const settingsModal = document.getElementById('settings-modal');
-        const apiKeyInput = document.getElementById('api-key-input');
-        const voiceOutputToggle = document.getElementById('voice-output-toggle');
-        const panelVoiceToggle = document.getElementById('panel-voice-toggle');
-        const settingsFeedback = document.getElementById('settings-feedback');
-
-        const coachPanel = document.getElementById('coach-panel');
-        const chatMessages = document.getElementById('chat-messages');
-        const chatInput = document.getElementById('chat-input');
-        const micBtn = document.getElementById('mic-btn');
-
-        function setStatus(state, message) {
-            connectionState = state;
-            statusDots.forEach(dot => {
-                dot.className = 'status-dot ' + (
-                    state === 'online' ? 'status-online' :
-                    state === 'testing' ? 'status-testing' : 'status-offline'
-                );
-            });
-            headerStatusText.textContent = message;
-            modalStatusText.textContent = message;
-            panelStatusText.textContent = message;
-        }
-
-        function showFeedback(text, isSuccess) {
-            settingsFeedback.textContent = text;
-            settingsFeedback.className = `text-xs rounded-xl px-3.5 py-2.5 mb-5 border ${
-                isSuccess
-                    ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
-                    : 'bg-red-500/15 border-red-500/40 text-red-300'
-            }`;
-            settingsFeedback.classList.remove('hidden');
-        }
-
-        function updateVoiceUI() {
-            voiceOutputToggle.checked = voiceEnabled;
-            panelVoiceToggle.textContent = voiceEnabled ? '🔊' : '🔇';
-            localStorage.setItem(VOICE_PREF_STORAGE, String(voiceEnabled));
-        }
-
-        // 呼叫 Gemini API 測試金鑰是否有效
-        async function testGeminiKey(keyToTest) {
-            if (!keyToTest) {
-                setStatus('offline', '未設定 API Key');
-                showFeedback('請先輸入 Gemini API Key！', false);
-                return false;
-            }
-            setStatus('testing', '測試連線中...');
-            try {
-                const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(keyToTest)}`;
-                const res = await fetch(url, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        contents: [{ parts: [{ text: 'Reply with OK' }] }],
-                        generationConfig: { maxOutputTokens: 5 }
-                    })
-                });
-                if (!res.ok) {
-                    const errData = await res.json().catch(() => ({}));
-                    throw new Error(errData?.error?.message || `HTTP ${res.status}`);
-                }
-                setStatus('online', 'AI 教練已連線');
-                showFeedback('✅ 連線成功！Gemini API Key 驗證通過。', true);
-                return true;
-            } catch (err) {
-                setStatus('offline', '連線失敗');
-                showFeedback(`❌ 連線失敗：${err.message}`, false);
-                return false;
-            }
-        }
-
-        // 開啟 / 關閉設定視窗
-        const openSettings = () => {
-            apiKeyInput.value = apiKey;
-            settingsFeedback.classList.add('hidden');
-            settingsModal.classList.remove('hidden');
-            settingsModal.classList.add('flex');
-        };
-        document.getElementById('open-settings-btn').addEventListener('click', openSettings);
-        document.getElementById('header-status-btn').addEventListener('click', openSettings);
-        document.getElementById('close-settings-btn').addEventListener('click', () => {
-            settingsModal.classList.add('hidden');
-            settingsModal.classList.remove('flex');
-        });
-
-        // 顯示/隱藏密碼
-        document.getElementById('toggle-key-visibility').addEventListener('click', (e) => {
-            const isPwd = apiKeyInput.type === 'password';
-            apiKeyInput.type = isPwd ? 'text' : 'password';
-            e.target.textContent = isPwd ? '隱藏' : '顯示';
-        });
-
-        // 測試連線按鈕
-        document.getElementById('test-key-btn').addEventListener('click', () => {
-            testGeminiKey(apiKeyInput.value.trim());
-        });
-
-        // 儲存設定按鈕
-        document.getElementById('save-key-btn').addEventListener('click', async () => {
-            const newKey = apiKeyInput.value.trim();
-            voiceEnabled = voiceOutputToggle.checked;
-            updateVoiceUI();
-            if (!newKey) {
-                localStorage.removeItem(API_KEY_STORAGE);
-                apiKey = '';
-                setStatus('offline', '未設定 API Key');
-                showFeedback('已清空 API Key。', false);
-                return;
-            }
-            apiKey = newKey;
-            localStorage.setItem(API_KEY_STORAGE, apiKey);
-            await testGeminiKey(apiKey);
-        });
-
-        // 清除金鑰按鈕
-        document.getElementById('clear-key-btn').addEventListener('click', () => {
-            localStorage.removeItem(API_KEY_STORAGE);
-            apiKey = '';
-            apiKeyInput.value = '';
-            setStatus('offline', '未設定 API Key');
-            showFeedback('已清除本機儲存的 Gemini API Key。', true);
-        });
-
-        voiceOutputToggle.addEventListener('change', () => {
-            voiceEnabled = voiceOutputToggle.checked;
-            updateVoiceUI();
-        });
-        panelVoiceToggle.addEventListener('click', () => {
-            voiceEnabled = !voiceEnabled;
-            updateVoiceUI();
-            if (!voiceEnabled && 'speechSynthesis' in window) window.speechSynthesis.cancel();
-        });
-
-        // AI 教練視窗開關
-        document.getElementById('coach-fab').addEventListener('click', () => {
-            coachPanel.classList.toggle('hidden');
-            coachPanel.classList.toggle('flex');
-        });
-        document.getElementById('close-coach-btn').addEventListener('click', () => {
-            coachPanel.classList.add('hidden');
-            coachPanel.classList.remove('flex');
-        });
-
-        // 訊息氣泡渲染
-        function appendMessage(role, text) {
-            const row = document.createElement('div');
-            row.className = role === 'user' ? 'flex items-start justify-end gap-2' : 'flex items-start gap-2';
-            const safeText = text.replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>');
-
-            if (role === 'user') {
-                row.innerHTML = `<div class="bg-gradient-to-r from-[#00f3ff]/20 to-blue-500/20 border border-cyan-400/40 rounded-2xl rounded-tr-sm px-3.5 py-2.5 text-white max-w-[82%] leading-relaxed">${safeText}</div>`;
-            } else {
-                row.innerHTML = `
-                    <div class="w-7 h-7 rounded-full bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center shrink-0 text-xs">🤖</div>
-                    <div class="bg-white/10 border border-white/10 rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-gray-200 max-w-[82%] leading-relaxed">${safeText}</div>
-                `;
-            }
-            chatMessages.appendChild(row);
-            chatMessages.scrollTop = chatMessages.scrollHeight;
-        }
-
-        // 語音朗讀 (TTS zh-TW)
-        function speakText(text) {
-            if (!voiceEnabled || !('speechSynthesis' in window)) return;
-            window.speechSynthesis.cancel();
-            const clean = text.replace(/[*#`]/g, '');
-            const utter = new SpeechSynthesisUtterance(clean);
-            utter.lang = 'zh-TW';
-            utter.rate = 1.08;
-            window.speechSynthesis.speak(utter);
-        }
-
-        // 傳送訊息給 Gemini API
-        async function sendToCoach(promptText) {
-            const text = promptText.trim();
-            if (!text) return;
-
-            appendMessage('user', text);
-            chatInput.value = '';
-
-            if (!apiKey) {
-                const msg = '尚未設定 Gemini API Key！請先點擊右上角的「齒輪 ⚙️」輸入金鑰並測試連線。';
-                appendMessage('ai', msg);
-                speakText(msg);
-                return;
-            }
-
-            // 顯示載入中
-            const loadingRow = document.createElement('div');
-            loadingRow.className = 'flex items-start gap-2';
-            loadingRow.innerHTML = `
-                <div class="w-7 h-7 rounded-full bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center shrink-0 text-xs">🤖</div>
-                <div class="bg-white/10 border border-white/10 rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-cyan-300 text-xs">思考中...</div>
-            `;
-            chatMessages.appendChild(loadingRow);
-            chatMessages.scrollTop = chatMessages.scrollHeight;
-
-            chatHistory.push({ role: 'user', parts: [{ text }] });
-
-            try {
-                const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`;
-                const payload = {
-                    systemInstruction: {
-                        parts: [{
-                            text: '你是「遊戲城 ARCADE CITY」的賽博龐克風格 AI 遊戲教練。請一律使用繁體中文回答，語氣熱情、專業且簡潔（約 2～4 句話），適合在遊戲空檔快速閱讀與語音朗讀。你精通三款遊戲：1. NEON RUNNER 3D (第一人稱跑酷，支援左右換道、二段跳、滑行) 2. NEON STRIKE (霓虹星際射擊，拾取道具升級三向散射) 3. NEON SNAKE (霓虹貪食蛇)。'
-                        }]
-                    },
-                    contents: chatHistory.slice(-10)
-                };
-
-                const res = await fetch(url, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload)
-                });
-                if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                const data = await res.json();
-                const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || '抱歉，我暫時沒有收到回應。';
-
-                loadingRow.remove();
-                chatHistory.push({ role: 'model', parts: [{ text: reply }] });
-                appendMessage('ai', reply);
-                setStatus('online', 'AI 教練已連線');
-                speakText(reply);
-            } catch (err) {
-                loadingRow.remove();
-                setStatus('offline', '連線異常');
-                appendMessage('ai', `⚠️ 連線發生錯誤 (${err.message})，請檢查右上角齒輪中的 API Key 是否正確。`);
-            }
-        }
-
-        document.getElementById('chat-form').addEventListener('submit', (e) => {
-            e.preventDefault();
-            sendToCoach(chatInput.value);
-        });
-
-        document.querySelectorAll('.quick-ask-chip').forEach(btn => {
-            btn.addEventListener('click', () => sendToCoach(btn.textContent));
-        });
-
-        document.getElementById('clear-chat-btn').addEventListener('click', () => {
-            chatHistory = [];
-            chatMessages.innerHTML = '';
-            appendMessage('ai', '對話已清除！有任何遊戲技巧問題隨時問我。');
-        });
-
-        // 語音輸入 (Web Speech API - zh-TW)
-        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-        let recognition = null;
-        let isListening = false;
-
-        if (SpeechRecognition) {
-            recognition = new SpeechRecognition();
-            recognition.lang = 'zh-TW';
-            recognition.interimResults = false;
-            recognition.maxAlternatives = 1;
-
-            recognition.onstart = () => {
-                isListening = true;
-                micBtn.classList.add('recording-pulse');
-                chatInput.placeholder = '正在聆聽您的聲音...';
-            };
-            recognition.onend = () => {
-                isListening = false;
-                micBtn.classList.remove('recording-pulse');
-                chatInput.placeholder = '輸入問題或按麥克風說話...';
-            };
-            recognition.onresult = (event) => {
-                const transcript = event.results[0][0].transcript;
-                if (transcript) sendToCoach(transcript);
-            };
-            recognition.onerror = () => {
-                isListening = false;
-                micBtn.classList.remove('recording-pulse');
-            };
-        }
-
-        micBtn.addEventListener('click', () => {
-            if (!recognition) {
-                appendMessage('ai', '您的瀏覽器不支援語音輸入，建議使用 Chrome 或 Edge 瀏覽器。');
-                return;
-            }
-            if (isListening) {
-                recognition.stop();
-            } else {
-                if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-                recognition.start();
-            }
-        });
-
-        // 初始化載入檢查
-        updateVoiceUI();
-        if (apiKey) {
-            testGeminiKey(apiKey);
-        } else {
-            setStatus('offline', '未設定 API Key');
-        }
-    </script>
-</body>
-</html>
+  <script>
+    // ==========================================
+    // 1. 遊戲清單（未來新增遊戲只要在這裡加一筆）
+    // ==========================================
+    const GAMES = [
+      {
+        title: 'NEON RUNNER 3D',
+        subtitle: '第一人稱 3D 跑酷',
+        desc: '在賽博龐克霓虹賽道極速奔跑，二段跳與滑行閃避障礙物！',
+        file: '3d.html',
+        icon: '🏃‍♂️',
+        tag: '3D 動作',
+        color: 'from-cyan-500 to-blue-600'
+      },
+      {
+        title: 'NEON STRIKE',
+        subtitle: '霓虹星際射擊',
+        desc: '操控戰機閃避彈幕、升級雙重/三向雷射，擊潰敵艦獲得高分。',
+        file: 'shooter.html',
+        icon: '🚀',
+        tag: '射擊',
+        color: 'from-pink-500 to-purple-600'
+      },
+      {
+        title: 'NEON SNAKE',
+        subtitle: '霓虹貪食蛇',
+        desc: '經典貪食蛇霓虹重製版，支援鍵盤、觸控滑動與虛擬方向鍵。',
+        file: 'snake.html',
+        icon: '🐍',
+        tag: '經典益智',
+        color: 'from
