@@ -328,7 +328,7 @@ body: JSON.stringify({
           if (!response.ok) {
             const msg = data?.error?.message || `HTTP ${response.status}`;
             lastError = new Error(`[${model}] ${msg}`);
-            if (response.status === 404) continue;
+            if ([404, 429, 500, 503].includes(response.status)) continue;
             throw lastError;
           }
 
